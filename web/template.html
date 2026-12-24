@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바람의 전설 제나두 한글판 0.9</title>
+<meta name="description" content="PC엔진 CD 바람의 전설 제나두 한글판을 브라우저에서 바로 만듭니다.">
+<style>
+@font-face{font-family:MaruPx;src:url({{font}}) format("woff2");font-display:block}
+:root{--night:#05052a;--deep:#0d0d42;--stone:#24246c;--edge:#4848a4;--carve:#a6a6f4;--fg:#f1f1ff;--mut:#b9b9ea;--box:#000048;--rim:#24b4fc;--name:#fca024;--ok:#7ef0b0;--bad:#ff9d90;--sky:#8cc8ff;--ink:#0a0a44;--px:2px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--night)}
+body{margin:0;background:var(--night);color:var(--fg);font:16px/1.75 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:hidden}
+html[lang=ko] .en,html[lang=en] .ko{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}a{color:inherit;text-underline-offset:3px}
+.px,h1,h2{font-family:MaruPx,sans-serif;font-weight:400;-webkit-font-smoothing:none}
+h1{font-size:48px;line-height:60px;margin:0 0 20px}h2{font-size:36px;line-height:48px;margin:0 0 12px}h3{font-size:19px;line-height:1.5;margin:0 0 6px}p{margin:0}
+.lang{position:absolute;right:16px;top:calc(var(--px)*33);z-index:5;display:flex;background:var(--box);border:2px solid var(--rim)}
+.lang button{font:inherit;font-size:14px;line-height:1;padding:9px 14px;border:0;background:none;color:var(--mut);cursor:pointer}html[lang=ko] #bKo,html[lang=en] #bEn{background:var(--rim);color:#00002c;font-weight:700}
+
+/* 프롤로그의 돌 부조: 게임 화면을 이어 붙인 띠 */
+.hero{position:relative;background:linear-gradient(#000 0,#000 calc(var(--px)*100),var(--night) 100%)}
+.frieze{position:relative;height:calc(var(--px)*191);overflow:hidden;transition:opacity .8s}.frieze.dim{opacity:0}
+.run{position:absolute;left:50%;top:0;height:100%;width:calc(var(--px)*192*28);margin-left:calc(var(--px)*(-192*10 - 128));background:url({{blank}}) 0 0/calc(var(--px)*192) 100% repeat-x;image-rendering:pixelated;will-change:transform}
+.run img{position:absolute;left:calc(var(--px)*192*10);top:0;height:100%;width:calc(var(--px)*{{stripw}});image-rendering:pixelated}
+.run i{position:absolute;left:calc(var(--px)*192*10);top:0;height:100%;width:calc(var(--px)*192);background:url({{blank}}) 0 0/100% 100%;image-rendering:pixelated;opacity:0;transition:opacity 1.6s}.run i.on{opacity:1}
+.sub{height:calc(var(--px)*16);width:calc(var(--px)*256);margin:calc(var(--px)*4) auto 0;background:url({{subs}}) 0 0/calc(var(--px)*256) auto no-repeat;image-rendering:pixelated}
+
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:56px;padding-top:26px;padding-bottom:72px;align-items:start}
+.ver{color:var(--name);font-size:24px;line-height:30px;margin-bottom:10px}
+.key{font-size:21px;line-height:1.6;font-weight:700;margin-bottom:10px}.lead{color:var(--mut);max-width:30em}
+.lead+.lead{margin-top:10px}
+
+/* 게임 대화창 꼴 */
+.win{position:relative;background:var(--box);border:2px solid #fff;outline:4px solid var(--rim);outline-offset:0;box-shadow:0 0 0 6px #001c6c;padding:16px 24px 20px;margin:6px}
+.win>.nm{color:var(--name);font-size:24px;line-height:30px;margin-bottom:8px}
+.drop{border:2px dashed #5a5ad0;padding:14px 16px 16px;text-align:center;transition:background .15s}.drop.on{background:#1a1a7a;border-color:#fff}.drop b{display:block;font-size:18px}.drop span{color:var(--mut);font-size:15px}
+.btn{font:inherit;font-weight:700;display:inline-block;border:2px solid var(--rim);background:transparent;color:#fff;padding:8px 18px;cursor:pointer;margin-top:10px;text-decoration:none}.btn:hover{background:#0c3c8c}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label.btn:focus-within,button:focus-visible,a:focus-visible{outline:3px solid var(--name);outline-offset:3px}
+.need{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.need li{border-top:3px solid var(--edge);padding-top:6px;font-size:14px;line-height:1.45;color:var(--mut)}.need code{display:block;font-size:17px;color:#fff}.need .have{border-color:var(--ok)}.need .fail{border-color:var(--bad)}
+.act{display:flex;gap:16px;align-items:center;margin-top:16px}#go{margin:0;background:var(--name);border-color:var(--name);color:#241000;font-size:18px;padding:10px 26px;flex:none}#go:disabled{background:none;border-color:var(--edge);color:#8c8cd0;cursor:default}
+#phase{font-size:14px;color:var(--mut)}.bar{height:6px;background:var(--stone);margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--name)}
+#msg{margin-top:12px}#msg:empty{display:none}#msg.bad{color:var(--bad)}.fine{font-size:14px;color:var(--mut);margin-top:14px}
+#res{scroll-margin-bottom:32px;margin-top:16px;padding-top:16px;border-top:2px solid var(--edge)}#dl{background:var(--name);border-color:var(--name);color:#241000;margin-top:10px}#clean{border-color:var(--edge);font-weight:400;margin-left:8px}
+
+section{padding:76px 0}
+.steps{background:var(--stone)}.steps ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;counter-reset:n}.steps li{counter-increment:n}.steps li:before{content:counter(n);font:400 48px/52px MaruPx,sans-serif;color:var(--name);display:block}.steps li p{color:#d3d3f8}
+.day{background:var(--sky);color:var(--ink)}.day .say{max-width:36em;margin-bottom:34px}
+.pics{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:36px 32px}.pics figure{margin:0}.pics img{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid var(--ink)}.pics figcaption{padding-top:12px}.pics h3{margin:0}
+.a{grid-column:span 7}.b{grid-column:span 5;align-self:end}.c{grid-column:span 5}.d{grid-column:span 7}
+.help{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:56px}.help dl{margin:0}.help dt{font-weight:700;font-size:18px}.help dd{margin:4px 0 22px;color:var(--mut)}
+.sums{padding-top:0}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}th,td{text-align:left;vertical-align:top;padding:10px 18px 10px 0;border-top:1px solid var(--edge)}th{color:var(--mut);font-weight:500;border:0}td code{word-break:break-all}td:nth-child(-n+2){white-space:nowrap}
+.close{background:var(--deep);padding:44px 0 56px;font-size:15px;color:var(--mut)}.close p{margin-bottom:10px;max-width:46em}.close .give{font-size:18px;color:#fff}
+@media(min-width:1800px) and (min-height:1200px){:root{--px:3px}}
+@media(max-width:860px){:root{--px:1.5px}h1{font-size:36px;line-height:46px;margin-bottom:14px}h2{font-size:24px;line-height:34px}.wrap{padding:0 18px}.top,.help{grid-template-columns:minmax(0,1fr);gap:30px}.top{padding-top:24px;padding-bottom:48px}.steps ol{grid-template-columns:minmax(0,1fr);gap:22px}.a,.b,.c,.d{grid-column:1/-1}section{padding:52px 0}.sums{padding-top:0}.win{padding:16px 14px 18px}.act{flex-wrap:wrap}.lang{right:10px}#clean{margin-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.frieze,.run i{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="lang"><button id="bKo" type="button">한국어</button><button id="bEn" type="button">English</button></div>
+<div class="frieze" id="frieze" aria-hidden="true"><div class="run" id="run"><img src="{{strip}}" alt=""><i id="veil"></i></div></div>
+<div class="sub" id="sub" aria-hidden="true"></div>
+<div class="wrap top">
+<div>
+<p class="ver px ko">PC엔진 CD 한글판 0.9 베타</p><p class="ver px en">PC Engine CD, version 0.9 beta</p>
+<h1 class="ko">바람의 전설 제나두</h1><h1 class="en">The Legend of Xanadu in Korean</h1>
+<p class="key ko">시스템 카드를 바꾸지 않아도 됩니다.</p><p class="key en">No system card patch needed.</p>
+<p class="lead ko">한글 글꼴을 게임 디스크 안에 넣었습니다. 쓰시던 시스템 카드 3.0으로 켜면 한글이 나옵니다.</p>
+<p class="lead en">The Korean font now lives on the game disc. Boot it with the System Card 3.0 you already use.</p>
+<p class="lead ko">v0.8 때 게임 안에서 저장한 것은 그대로 이어집니다. 에뮬레이터 상태 저장은 쓰지 마세요.</p><p class="lead en">In-game saves made with v0.8 carry over. Do not load emulator save states from v0.8.</p>
+</div>
+<div class="win" id="make">
+<p class="nm px ko">한글판 만들기</p><p class="nm px en">Build the Korean version</p>
+<div class="drop" id="drop"><b class="ko">원본 .img를 여기에 놓으세요</b><b class="en">Drop the original .img here</b><span class="ko">ccd, img, sub 셋을 함께 놓으면 폴더째 zip으로 드립니다.</span><span class="en">Add the ccd, img and sub together to get a ready-to-play folder as a zip.</span><br><label class="btn"><span class="ko" style="color:inherit">파일 고르기</span><span class="en" style="color:inherit">Choose files</span><input id="files" type="file" multiple></label></div>
+<ul class="need"><li id="nImg"><code>.img</code><span class="ko">꼭 필요합니다</span><span class="en">required</span></li><li id="nCcd"><code>.ccd</code><span class="ko">있으면 함께</span><span class="en">optional</span></li><li id="nSub"><code>.sub</code><span class="ko">있으면 함께</span><span class="en">optional</span></li></ul>
+<div class="act"><button id="go" class="btn" type="button" disabled><span class="ko">만들기</span><span class="en">Build</span></button><div id="phase" aria-live="polite"></div></div>
+<div class="bar"><i id="bar"></i></div><div id="msg" role="status"></div>
+<div id="res" hidden><p id="resTxt"></p><a class="btn" id="dl" href="#"></a><button class="btn" id="clean" type="button"><span class="ko">받은 뒤 임시 파일 지우기</span><span class="en">Delete the temporary file</span></button></div>
+<p class="fine ko">파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다. PC의 크롬이나 엣지에서 만드세요.</p><p class="fine en">Your files stay in this browser and are never uploaded. Use Chrome or Edge on a PC.</p>
+</div>
+</div>
+</header>
+
+<section class="steps"><div class="wrap">
+<h2 class="ko">하실 일은 세 가지입니다</h2><h2 class="en">Three things to do</h2>
+<ol>
+<li><h3 class="ko">원본을 넣습니다</h3><h3 class="en">Add your original</h3><p class="ko">CloneCD로 뜬 Kaze no Densetsu Xanadu (Japan).img입니다. 맞는 파일인지는 넣자마자 알려 드립니다.</p><p class="en">The CloneCD dump, Kaze no Densetsu Xanadu (Japan).img. The page tells you right away whether it is the right file.</p></li>
+<li><h3 class="ko">「만들기」를 누르고 받습니다</h3><h3 class="en">Press “Build” and save</h3><p class="ko">받은 .img를 원래 .ccd, .sub와 같은 폴더에 둡니다. 셋을 함께 넣으셨으면 zip만 풀면 됩니다.</p><p class="en">Put the new .img next to the original .ccd and .sub. If you added all three, just extract the zip.</p></li>
+<li><h3 class="ko">.ccd를 엽니다</h3><h3 class="en">Open the .ccd</h3><p class="ko">쓰시던 에뮬레이터와 시스템 카드 3.0 그대로 켭니다. 자막 싱크는 RetroArch 기준입니다.</p><p class="en">Use your usual emulator and System Card 3.0. Subtitles are timed for RetroArch.</p></li>
+</ol></div></section>
+
+<section class="day"><div class="wrap">
+<h2 class="ko">메뉴부터 대사까지</h2><h2 class="en">From the menu to the dialogue</h2>
+<p class="say ko">모두 0.9에서 찍은 화면입니다. 맨 위 돌 부조의 자막도 게임에서 바뀌는 때 그대로 움직입니다.</p><p class="say en">Every picture comes from version 0.9. The subtitles under the stone relief at the top change with the same timing as in the game.</p>
+<div class="pics">
+<figure class="a"><img src="{{p_menu}}" {{d_menu}} alt="타이틀 메뉴"><figcaption><h3 class="ko">프롤로그, 처음부터, 이어하기</h3><h3 class="en">Prologue, New Game, Continue</h3></figcaption></figure>
+<figure class="b"><img src="{{p_save}}" {{d_save}} alt="이어하기 화면"><figcaption><h3 class="ko">저장한 장의 제목까지 한글로</h3><h3 class="en">Chapter titles on the save screen</h3></figcaption></figure>
+<figure class="c"><img src="{{p_shop}}" {{d_shop}} alt="상점 화면"><figcaption><h3 class="ko">상점과 물건 이름</h3><h3 class="en">Shops and item names</h3></figcaption></figure>
+<figure class="d"><img src="{{p_talk}}" {{d_talk}} alt="서장의 대화"><figcaption><h3 class="ko">대사를 전부 원문과 다시 맞대 고쳤습니다</h3><h3 class="en">Every line was checked again against the Japanese script</h3></figcaption></figure>
+</div></div></section>
+
+<section><div class="wrap help">
+<div><h2 class="ko">잘 안 될 때</h2><h2 class="en">If something goes wrong</h2></div>
+<dl>
+<dt class="ko">맞는 파일이 아니라고 나옵니다</dt><dd class="ko">트랙별 bin과 chd는 구조가 달라 쓸 수 없습니다. CloneCD로 뜬 .img가 필요합니다. 크기가 628,753,104바이트인 원본이면 이름이 .bin이어도 됩니다.</dd>
+<dt class="en">It says the file is not the right one</dt><dd class="en">Per-track bin dumps and chd files are laid out differently and cannot be used. You need the CloneCD image. If it is the 628,753,104-byte original, a .bin extension is fine too.</dd>
+<dt class="ko">v0.8을 쓰고 있었습니다</dt><dd class="ko">v0.8을 적용한 파일이 아니라 원본에 새로 적용해 주세요. 전에 패치한 시스템 카드로 켜도 그대로 됩니다.</dd>
+<dt class="en">I was using v0.8</dt><dd class="en">Start again from the original image, not from a file with v0.8 applied. The system card you patched earlier still works.</dd>
+<dt class="ko">자막이 말보다 빠르거나 늦습니다</dt><dd class="ko">Mesen은 CD 오디오 타이밍이 달라 어긋납니다. RetroArch로 켜 주세요.</dd>
+<dt class="en">Subtitles run early or late</dt><dd class="en">Mesen times CD audio differently, so subtitles drift. Please use RetroArch.</dd>
+<dt class="ko">이상한 대사를 보았습니다</dt><dd class="ko">그 줄만, 되도록 화면 한 장과 함께 <a href="https://github.com/ataho99/xanadu-pce-kr/issues">이슈</a>로 알려 주세요.</dd>
+<dt class="en">I found a strange line</dt><dd class="en">Please send that line, with a screenshot if you can, as an <a href="https://github.com/ataho99/xanadu-pce-kr/issues">issue</a>.</dd>
+</dl></div></section>
+
+<section class="sums"><div class="wrap">
+<h2 class="ko">파일 확인</h2><h2 class="en">Checksums</h2>
+<p class="ko" style="margin-bottom:18px;color:var(--mut)">직접 적용하실 분은 <a href="https://github.com/ataho99/xanadu-pce-kr/releases">릴리즈</a>의 xdelta를 받으시면 됩니다. 이 페이지도 같은 패치를 씁니다.</p><p class="en" style="margin-bottom:18px;color:var(--mut)">Prefer to patch by hand? Take the xdelta from <a href="https://github.com/ataho99/xanadu-pce-kr/releases">Releases</a>. This page uses the same patch.</p>
+<div class="tw"><table><tr><th><span class="ko">파일</span><span class="en">File</span></th><th><span class="ko">크기</span><span class="en">Size</span></th><th>SHA-1</th></tr>
+<tr><td><span class="ko">원본 .img</span><span class="en">Original .img</span></td><td>628,753,104</td><td><code>8e244da0235ff0dfee285e1cd8f62c706dd27283</code></td></tr>
+<tr><td><span class="ko">한글판 .img</span><span class="en">Korean .img</span></td><td>628,753,104</td><td><code>1e2ec6e81c8846000bbd99f4f4d3ef202d7113ac</code></td></tr>
+<tr><td><span class="ko">패치 .xdelta</span><span class="en">Patch .xdelta</span></td><td>{{xsize}}</td><td><code>{{xsha}}</code></td></tr></table></div></div></section>
+
+<footer class="close"><div class="wrap">
+<p class="give ko"><a href="https://litt.ly/smash99">후원하기</a>&ensp;<a href="https://ko-fi.com/smash99">Ko-fi</a></p><p class="give en"><a href="https://ko-fi.com/smash99">Support on Ko-fi</a></p><p class="ko">도구 개발을 돕습니다. 게임 파일은 배포하지 않습니다.</p><p class="en">Supports tool development. Game files are not distributed.</p>
+<p class="ko">비공식 팬 번역입니다. 원작의 권리는 니혼 팔콤에 있습니다.</p><p class="en">Unofficial fan translation. The original game belongs to Nihon Falcom.</p>
+<p>x12y12pxMaruMinyaHangul © 2026 The x12y12pxMaruMinya Project Authors, quiple. <a href="https://openfontlicense.org">SIL Open Font License 1.1</a></p>
+</div></footer>
+
+<script id="wsrc" type="text/plain">/*__WORKER__*/</script>
+<script id="pkg" type="text/plain">/*__PKG__*/</script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, root = document.documentElement, files = [], w = null, busy = false, url = null, last = null;
+  var T = {
+    ko: { copy: '원본을 확인하는 중', patch: '한글을 넣는 중', verify: '다 된 것을 확인하는 중', ready: '맞는 원본입니다. 「만들기」를 눌러 주세요.', maybe: '크기가 맞는 파일입니다. 「만들기」를 누르면 내용까지 확인합니다.', set: ' 셋을 다 받아서 폴더째 zip으로 드립니다.', dl: '한글판 받기', got: '다 만들었습니다. 공개판과 똑같은지 해시로 확인했습니다.', put: ' 받은 .img를 원래 .ccd, .sub와 같은 폴더에 두세요.', unzip: ' 폴더째 풀고 .ccd를 여세요.',
+      missing: '.img 파일이 더 필요합니다.', bin: '트랙별 bin과 cue로는 만들 수 없습니다. CloneCD로 뜬 .img가 필요합니다.', chd: 'chd로는 만들 수 없습니다. CloneCD로 뜬 .img가 필요합니다.', size: '크기가 다른 이미지입니다. 628,753,104바이트인 CloneCD .img가 필요합니다.', xdelta: '패치 파일은 넣지 않으셔도 됩니다. 원본 .img만 넣어 주세요.', none: '여기서 쓰는 파일이 아닙니다. 원본 .img를 넣어 주세요.', v08: 'v0.8을 적용한 파일입니다. 패치하지 않은 원본 .img를 넣어 주세요.', v09: '이미 0.9 한글판입니다. 그대로 켜시면 됩니다.', diff: '크기는 같지만 원본과 내용이 다릅니다. 아래 표의 원본 SHA-1과 맞는지 봐 주세요.',
+      result: '결과가 맞지 않아 멈췄습니다. 다시 해 보시고, 또 그러면 알려 주세요.', space: '디스크 자리가 모자랍니다. 1.5GB쯤 비우고 다시 해 주세요.', opfs: '이 브라우저에서는 되지 않습니다. PC의 크롬이나 엣지에서 열어 주세요.', zip: 'zip을 읽지 못했습니다. 풀어서 넣어 주세요.', other: '멈췄습니다: ', cleaned: '임시 파일을 지웠습니다.' },
+    en: { copy: 'Checking the original', patch: 'Applying the patch', verify: 'Verifying the result', ready: 'This is the right original. Press “Build”.', maybe: 'The size is right. The contents are checked when you press “Build”.', set: ' You will get the whole folder as a zip.', dl: 'Save the Korean version', got: 'Done. The result matches the released version (checked by hash).', put: ' Put the new .img in the same folder as the original .ccd and .sub.', unzip: ' Extract the folder and open the .ccd.',
+      missing: 'The .img file is still needed.', bin: 'Per-track bin and cue files cannot be used. You need the CloneCD .img.', chd: 'A chd cannot be used. You need the CloneCD .img.', size: 'This image has a different size. You need the 628,753,104-byte CloneCD .img.', xdelta: 'You do not need to add the patch file. Just add the original .img.', none: 'This page does not use that file. Please add the original .img.', v08: 'This file already has v0.8 applied. Please add the unpatched original .img.', v09: 'This is already version 0.9 in Korean. You can play it as it is.', diff: 'The size is right but the contents differ from the original. Please compare the SHA-1 in the table below.',
+      result: 'The result did not match, so the build stopped. Try again, and let us know if it repeats.', space: 'Not enough disk space. Free about 1.5 GB and try again.', opfs: 'This browser cannot do it. Please use Chrome or Edge on a PC.', zip: 'Could not read the zip. Extract it and add the files.', other: 'Stopped: ', cleaned: 'Temporary file deleted.' }
+  };
+  function t(k) { return T[root.lang][k]; }
+  function lang(l) { root.lang = l; try { localStorage.setItem('xanadu', l); } catch (e) { } document.title = l === 'ko' ? '바람의 전설 제나두 한글판 0.9' : 'The Legend of Xanadu, Korean version 0.9'; if (last) last(); }
+  $('bKo').onclick = function () { lang('ko'); }; $('bEn').onclick = function () { lang('en'); };
+  var sv = null; try { sv = localStorage.getItem('xanadu'); } catch (e) { } lang(sv || (/^ko/i.test(navigator.language) ? 'ko' : 'en'));
+  function say(f, bad) { last = function () { $('msg').textContent = f(); $('msg').className = bad ? 'bad' : ''; }; last(); }
+  function mk() { var x = new Worker(URL.createObjectURL(new Blob([$('wsrc').textContent], { type: 'text/javascript' }))); x.onmessage = on; x.onerror = function (e) { on({ data: { t: 'err', code: 'other', text: e.message } }); }; return x; }
+  function on(e) {
+    var m = e.data;
+    if (m.t === 'found') {
+      var good = m.img && (m.kind === 'orig' || m.kind === ''); $('nImg').className = m.img ? (good ? 'have' : 'fail') : ''; $('nCcd').className = m.ccd ? 'have' : ''; $('nSub').className = m.sub ? 'have' : ''; $('go').disabled = !good;
+      if (good) say(function () { return t(m.kind ? 'ready' : 'maybe') + (m.ccd && m.sub ? t('set') : ''); }); else say(function () { return m.img ? t(m.kind) : t(m.wrong || 'missing'); }, m.img || !!m.wrong);
+      if (!good) files = files.filter(function (f) { return /\.(ccd|sub)$/i.test(f.name); });
+    }
+    else if (m.t === 'prog') { $('bar').style.width = (m.done / m.total * 100).toFixed(1) + '%'; $('phase').textContent = t(m.phase) + ' ' + Math.floor(m.done / m.total * 100) + '%'; }
+    else if (m.t === 'cleaned') { $('res').hidden = true; $('bar').style.width = 0; say(function () { return t('cleaned'); }); }
+    else if (m.t === 'err') { say(function () { return m.code === 'other' ? t('other') + m.text : t(m.code); }, true); if (/^(diff|v08|v09)$/.test(m.code)) { $('nImg').className = 'fail'; files = []; } $('go').disabled = !files.length; busy = false; document.body.dataset.state = 'error'; $('phase').textContent = ''; $('bar').style.width = 0; }
+    else if (m.t === 'done') {
+      navigator.storage.getDirectory().then(function (r) { return r.getFileHandle(m.tmp); }).then(function (h) { return h.getFile(); }).then(function (f) {
+        if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); var a = $('dl'); a.href = url; a.download = m.name; $('res').hidden = false; busy = false; $('go').disabled = false; $('phase').textContent = ''; $('bar').style.width = '100%'; $('msg').textContent = '';
+        last = function () { a.textContent = t('dl') + ' (' + Math.round(m.size / 1e6) + ' MB)'; $('resTxt').textContent = t('got') + t(m.set ? 'unzip' : 'put'); }; last(); $('res').scrollIntoView({ block: 'nearest' }); window.__result = m; document.body.dataset.state = 'done';
+      });
+    }
+  }
+  function add(l) { if (busy) return; for (var i = 0; i < l.length; i++) files.push(l[i]); if (!files.length) return; if (!w) w = mk(); w.postMessage({ t: 'check', files: files }); }
+  $('files').onchange = function (e) { add(e.target.files); e.target.value = ''; };
+  var d = $('drop'); ['dragover', 'drop'].forEach(function (k) { window.addEventListener(k, function (e) { e.preventDefault(); }); }); ['dragenter', 'dragover'].forEach(function (k) { d.addEventListener(k, function () { d.classList.add('on'); }); }); ['dragleave', 'drop'].forEach(function (k) { d.addEventListener(k, function () { d.classList.remove('on'); }); }); window.addEventListener('drop', function (e) { add(e.dataTransfer.files); });
+  $('go').onclick = function () { busy = true; this.disabled = true; $('res').hidden = true; $('msg').textContent = ''; last = null; document.body.dataset.state = 'running'; w.postMessage({ t: 'run', files: files, pkg: $('pkg').textContent.trim() }); };
+  $('clean').onclick = function () { if (!busy) w.postMessage({ t: 'clean' }); };
+
+  // 맨 위 부조: 게임에서 잰 때(1초 = 59.83장) 그대로 흐르고 자막이 바뀐다
+  var M = {{time}}, FPS = 59.83, A = 225, Z = 10040, run = $('run'), sub = $('sub'), veil = $('veil'), fr = $('frieze'), start = performance.now(), from = 2010, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function draw(f) {
+    var x = 0, k = 0, i; for (i = 0; i < M.move.length; i++) { var v = M.move[i]; if (f >= v[1]) x = (v[2] + 1) * 192; else { if (f > v[0]) x = Math.round((v[2] + (f - v[0]) / (v[1] - v[0])) * 192); break; } }
+    for (i = 0; i < M.subs.length && f >= M.subs[i]; i++) k = i;
+    run.style.transform = 'translate3d(calc(var(--px)*' + (-x) + '),0,0)'; sub.style.backgroundPositionY = 'calc(var(--px)*' + (-16 * k) + ')'; veil.classList.toggle('on', f < 1710);
+  }
+  function loop(n) { var f = from + (n - start) / 1000 * FPS; if (f >= Z) { start = n; from = A; f = A; } fr.classList.toggle('dim', f > Z - 50); draw(f); requestAnimationFrame(loop); }
+  draw(from); if (!still) requestAnimationFrame(loop); window.__at = function (f) { from = f; start = performance.now(); };
+  document.body.dataset.state = 'ready';
+})();
+</script>
+</body>
+</html>
