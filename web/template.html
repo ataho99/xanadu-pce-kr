@@ -76,7 +76,7 @@ section{padding:76px 0}
 <div class="act"><button id="go" class="btn" type="button" disabled><span class="ko">만들기</span><span class="en">Build</span></button><div id="phase" aria-live="polite"></div></div>
 <div class="bar"><i id="bar"></i></div><div id="msg" role="status"></div>
 <div id="res" hidden><p id="resTxt"></p><a class="btn" id="dl" href="#"></a><button class="btn" id="clean" type="button"><span class="ko">받은 뒤 임시 파일 지우기</span><span class="en">Delete the temporary file</span></button></div>
-<p class="fine ko">파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다. PC의 크롬이나 엣지에서 만드세요.</p><p class="fine en">Your files stay in this browser and are never uploaded. Use Chrome or Edge on a PC.</p>
+<p class="fine ko">파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다. 만든 횟수만 셉니다. PC의 크롬이나 엣지에서 만드세요.</p><p class="fine en">Your files stay in this browser and are never uploaded. Only the number of builds is counted. Use Chrome or Edge on a PC.</p><p class="fine" id="count" hidden></p>
 </div>
 </div>
 </header>
@@ -140,7 +140,7 @@ section{padding:76px 0}
       result: 'The result did not match, so the build stopped. Try again, and let us know if it repeats.', space: 'Not enough disk space. Free about 1.5 GB and try again.', opfs: 'This browser cannot do it. Please use Chrome or Edge on a PC.', zip: 'Could not read the zip. Extract it and add the files.', other: 'Stopped: ', cleaned: 'Temporary file deleted.' }
   };
   function t(k) { return T[root.lang][k]; }
-  function lang(l) { root.lang = l; try { localStorage.setItem('xanadu', l); } catch (e) { } document.title = l === 'ko' ? '바람의 전설 제나두 한글판 0.9' : 'The Legend of Xanadu, Korean version 0.9'; if (last) last(); }
+  function lang(l) { root.lang = l; try { localStorage.setItem('xanadu', l); } catch (e) { } document.title = l === 'ko' ? '바람의 전설 제나두 한글판 0.9' : 'The Legend of Xanadu, Korean version 0.9'; if (last) last(); if (typeof count === 'function') count(); }
   $('bKo').onclick = function () { lang('ko'); }; $('bEn').onclick = function () { lang('en'); };
   var sv = null; try { sv = localStorage.getItem('xanadu'); } catch (e) { } lang(sv || (/^ko/i.test(navigator.language) ? 'ko' : 'en'));
   function say(f, bad) { last = function () { $('msg').textContent = f(); $('msg').className = bad ? 'bad' : ''; }; last(); }
@@ -158,10 +158,15 @@ section{padding:76px 0}
     else if (m.t === 'done') {
       navigator.storage.getDirectory().then(function (r) { return r.getFileHandle(m.tmp); }).then(function (h) { return h.getFile(); }).then(function (f) {
         if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); var a = $('dl'); a.href = url; a.download = m.name; $('res').hidden = false; busy = false; $('go').disabled = false; $('phase').textContent = ''; $('bar').style.width = '100%'; $('msg').textContent = '';
-        last = function () { a.textContent = t('dl') + ' (' + Math.round(m.size / 1e6) + ' MB)'; $('resTxt').textContent = t('got') + t(m.set ? 'unzip' : 'put'); }; last(); $('res').scrollIntoView({ block: 'nearest' }); window.__result = m; document.body.dataset.state = 'done';
+        last = function () { a.textContent = t('dl') + ' (' + Math.round(m.size / 1e6) + ' MB)'; $('resTxt').textContent = t('got') + t(m.set ? 'unzip' : 'put'); }; last(); tally(); $('res').scrollIntoView({ block: 'nearest' }); window.__result = m; document.body.dataset.state = 'done';
       });
     }
   }
+  // 만든 횟수: 끝까지 만들어졌을 때 릴리즈의 작은 파일을 한 번 부르고, 깃허브가 센 숫자를 보여 준다. 막혀도 만들기에는 아무 영향이 없다
+  var REPO = 'ataho99/xanadu-pce-kr', CNT = 'web-count.txt', total = 0;
+  function tally() { if (location.hostname !== 'ataho99.github.io') return; try { fetch('https://github.com/' + REPO + '/releases/latest/download/' + CNT, { mode: 'no-cors', cache: 'no-store' }).catch(function () { }); } catch (e) { } }
+  function count() { $('count').hidden = !total; if (total) $('count').textContent = root.lang === 'ko' ? '지금까지 ' + total.toLocaleString() + '번 만들어졌습니다.' : 'Built ' + total.toLocaleString() + (total === 1 ? ' time so far.' : ' times so far.'); }
+  try { fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=100').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { l.forEach(function (r) { r.assets.forEach(function (a) { if (a.name === CNT) total += a.download_count; }); }); count(); }).catch(function () { }); } catch (e) { }
   function add(l) { if (busy) return; for (var i = 0; i < l.length; i++) files.push(l[i]); if (!files.length) return; if (!w) w = mk(); w.postMessage({ t: 'check', files: files }); }
   $('files').onchange = function (e) { add(e.target.files); e.target.value = ''; };
   var d = $('drop'); ['dragover', 'drop'].forEach(function (k) { window.addEventListener(k, function (e) { e.preventDefault(); }); }); ['dragenter', 'dragover'].forEach(function (k) { d.addEventListener(k, function () { d.classList.add('on'); }); }); ['dragleave', 'drop'].forEach(function (k) { d.addEventListener(k, function () { d.classList.remove('on'); }); }); window.addEventListener('drop', function (e) { add(e.dataTransfer.files); });

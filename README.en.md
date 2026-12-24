@@ -31,7 +31,7 @@ No system card patch needed.
 2. Add the original CloneCD image, `Kaze no Densetsu Xanadu (Japan).img`. Add the `.ccd` and `.sub` as well to get the whole folder as a zip.
 3. Put the new `.img` next to the original `.ccd` and `.sub`, then open the `.ccd`. Use the System Card 3.0 you already have.
 
-Your files stay in the browser and are never uploaded. You need about 1.5 GB of free disk space.
+Your files stay in the browser and are never uploaded. Only the number of builds is counted. You need about 1.5 GB of free disk space.
 
 ### Patching by hand
 
