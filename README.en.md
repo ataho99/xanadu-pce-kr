@@ -35,16 +35,20 @@ Your files stay in the browser and are never uploaded. Only the number of builds
 
 ### Patching by hand
 
-Apply the single xdelta from [Releases](https://github.com/ataho99/xanadu-pce-kr/releases/latest) to the original `.img`. The build page uses the same file.
+[Releases](https://github.com/ataho99/xanadu-pce-kr/releases/latest) has two xdelta files. Apply only the one that matches your file.
 
-    xdelta3 -d -s "<original .img>" "<patch>.xdelta" "<result .img>"
+- Original `.img`: `Xanadu_PCE-CD_KP_v0.9.1_for_ORIGINAL.xdelta`, the same patch the build page uses.
+- `.img` built with v0.9: `Xanadu_PCE-CD_KP_v0.9.1_UPDATE_from_v0.9.xdelta` (545,591 bytes, SHA-1 9e1cc023bf6421a4fdafef04645536f9991c4540). You do not need the original.
+
+    xdelta3 -d -s "<your .img>" "<patch>.xdelta" "<result .img>"
 
 Give the result the original `.img` file name.
 
-## Coming from v0.8
+## Coming from an earlier version
 
-- Apply the patch to the **original image**, not to a file with v0.8 applied.
-- In-game saves made with v0.8 carry over. Do not load emulator save states from v0.8.
+- v0.8 and v0.9 freeze just before the final battle. Please move to v0.9.1.
+- For an `.img` built with v0.9, apply the **update xdelta** above. For v0.8 or anything else, start again from the **original image**.
+- In-game saves made with earlier versions carry over. Do not load emulator save states from them.
 - The system card you patched earlier still works.
 
 ## If something goes wrong
@@ -58,8 +62,8 @@ Give the result the original `.img` file name.
 | File | Size | SHA-1 | SHA-256 |
 |---|---|---|---|
 | Original .img | 628,753,104 | 8e244da0235ff0dfee285e1cd8f62c706dd27283 | 62768dc008663019fbc28174ab377082ba116febefaaf4a0d4c4b753ff0a8c3f |
-| Result .img | 628,753,104 | 1e2ec6e81c8846000bbd99f4f4d3ef202d7113ac | 52f7f5543f48f1210d490fdff70341d39452403d3302e65b61c26d54c9a8ce5a |
-| Patch .xdelta | 2,688,420 | 1c1781f2f5765e2c293f1f909f780b24b4d199aa | dc05d7305b79970d988821325e3426a4d4ec92a0b2610c3a69129b70ffc76c39 |
+| Result .img | 628,753,104 | 0b0e01743a73a766e7baf8c4c2afc265c6d76064 | f63b1c1bfd5c34a2e2c33701755634e2ab7759994c0008a629708ce316acb7ba |
+| Patch .xdelta | 2,304,515 | 0494379d45d3d151518d1fb6f1ba631fcb1b8895 | a14cd6efcddc84dab603c0b6d86e1b569f9802462f602d577445867a86bef143 |
 
 ## Documentation
 
@@ -68,6 +72,12 @@ Notes on the disc layout, compression, memory map and subtitle engine are in [do
 ## Acknowledgements
 
 An English translation, [The Legend of Xanadu English v1.0](https://gitlab.com/legend-of-xanadu-translation/legend-of-xanadu1-english) by John Brandwood and SamIam, was released in October 2026. Our text insertion, font, compression tools and cinema subtitles were already running by then. We later read its patch source (Apache 2.0) to cross-check our reading of the compression format and data tables, and it helped us confirm one field in particular. None of its English text or translation data is used here. Thank you both for sharing nearly fifteen years of work.
+
+## Other Korean patches
+
+[Policenauts (PC-98)](https://ataho99.github.io/policenauts-pc98-kr/) · [SOTN Ultimate (PS1)](https://ataho99.github.io/sotn-ultimate-kr/) · [Grand Theft Auto: San Andreas (PS2)](https://github.com/ataho99/gta-sa-ps2-kr) · [GunGriffon Blaze (PS2)](https://github.com/ataho99/gungriffon-blaze-ps2-kr) · [Sengoku Musou 2 (PS2)](https://github.com/ataho99/sengoku-warrior-2-ps2-kr) · [Star Wars: Knights of the Old Republic (Switch)](https://github.com/ataho99/kotor-switch-kr)
+
+PC-98 player [Kyuhachi X](https://github.com/ataho99/kyuhachi-x)
 
 ## Typeface and rights
 

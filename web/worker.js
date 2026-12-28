@@ -1,9 +1,9 @@
 // 작업기: 파일 알아보기 → 원본 확인 → 패치 풀기 → 결과 해시 확인. 앞에 vcdiff.js 가 붙어 한 덩어리로 들어간다. 바깥으로 나가는 요청 없음.
 'use strict';
 (function () {
-  const post = (m) => self.postMessage(m), TMP = 'xanadu_kr_09.tmp', FOLDER = 'Kaze no Densetsu Xanadu (Japan) [KP v0.9]/';
-  const SIZE = 628753104, SUB = 25663392, IN = '8e244da0235ff0dfee285e1cd8f62c706dd27283', OUT = '1e2ec6e81c8846000bbd99f4f4d3ef202d7113ac';
-  const HEAD = [3803 * 2352, 600 * 2352], KNOWN = { '2213f57ea9f68c8a488278dc69a45fe530b23476': 'orig', 'b099ee78171655bc30fecc9ace56fbbd9ea6eb61': 'v08', '6cd1cf20549478e0b2180eabaad60ef6a5549157': 'v09' };   // 첫 데이터 구간으로 판을 바로 알아봄
+  const post = (m) => self.postMessage(m), TMP = 'xanadu_kr_09.tmp', FOLDER = 'Kaze no Densetsu Xanadu (Japan) [KP v0.9.1]/';
+  const SIZE = 628753104, SUB = 25663392, IN = '8e244da0235ff0dfee285e1cd8f62c706dd27283', OUT = '0b0e01743a73a766e7baf8c4c2afc265c6d76064', OLD9 = '1e2ec6e81c8846000bbd99f4f4d3ef202d7113ac', MARK = { 'b795bf8ee7e471f3d2b7daa29ab7e08778a4a74b': 'diff', 'f5c3fe0a78b88836f2aa4ab702995f627a5da266': 'v091' };
+  const HEAD = [3803 * 2352, 600 * 2352], KNOWN = { '2213f57ea9f68c8a488278dc69a45fe530b23476': 'orig', 'b099ee78171655bc30fecc9ace56fbbd9ea6eb61': 'v08', '6cd1cf20549478e0b2180eabaad60ef6a5549157': 'v09', '46d89dcb25356ceb9295891a07a09131b1efcdb8': 'v091' };   // 첫 데이터 구간으로 판을 바로 알아봄
   class Stop extends Error { constructor(code) { super(code); this.code = code; } }
   let tick = 0; const prog = (phase, done, total) => { const n = Date.now(); if (n - tick > 120) { tick = n; post({ t: 'prog', phase, done, total }); } };
   const crcT = new Int32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; crcT[i] = c; }
@@ -29,7 +29,7 @@
       const h = await bytes(f, 0, 8), zip = h[0] === 0x50 && h[1] === 0x4b && h[2] === 3, items = zip ? await listZip(f) : [{ name: f.name, size: f.size, file: f, open: async () => f.stream() }];
       for (const it of items) {
         const x = ext(it.name);
-        if (it.size === SIZE) { got.img = it; got.kind = ''; if (it.file) { const s = sha(await bytes(it.file, HEAD[0], HEAD[1])); got.kind = KNOWN[s] || 'diff'; } }
+        if (it.size === SIZE) { got.img = it; got.kind = ''; if (it.file) { const s = sha(await bytes(it.file, HEAD[0], HEAD[1])); got.kind = KNOWN[s] || 'diff'; if (got.kind === 'v09') got.kind = MARK[sha(await bytes(it.file, 8209 * 2352, 2352))] || 'v09'; } }
         else if (x === 'ccd' && it.size < 65536) got.ccd = it; else if (x === 'sub' && it.size === SUB) got.sub = it;
         else if (!zip && String.fromCharCode(...h) === 'MComprHD') got.wrong = 'chd'; else if (x === 'bin' || x === 'cue') got.wrong = 'bin'; else if (x === 'xdelta') got.wrong = 'xdelta'; else if (x === 'img' || x === 'iso') got.wrong = 'size'; else if (!got.wrong) got.wrong = 'none';
       }
@@ -52,7 +52,7 @@
     let h; try { h = await (await root.getFileHandle(TMP, { create: true })).createSyncAccessHandle(); } catch (e) { throw new Stop('opfs'); }
     try {
       h.truncate(0); const set = !!(g.ccd && g.sub), nm = FOLDER + (set ? g.ccd.name.replace(/\.[^.]+$/, '') + '.img' : ''), at = set ? head(nm, 0, 0).length : 0, s1 = new Sha1();
-      const n1 = await each(g.img, (d, n) => { h.write(d, { at: at + n }); s1.update(d); prog('copy', n + d.length, SIZE); }), x = s1.hex(); if (x === OUT) throw new Stop('v09'); if (n1 !== SIZE || x !== IN) throw new Stop('diff');
+      const n1 = await each(g.img, (d, n) => { h.write(d, { at: at + n }); s1.update(d); prog('copy', n + d.length, SIZE); }), x = s1.hex(); if (x === OUT) throw new Stop('v091'); if (x === OLD9) throw new Stop('v09'); if (n1 !== SIZE || x !== IN) throw new Stop('diff');
       post({ t: 'ok' });
       // 바뀌는 창은 멀리 앞쪽 원본까지 보므로, 다 푼 다음에 한꺼번에 적는다
       const todo = vc.wins.filter((w) => !w.same), made = []; todo.forEach((w, i) => { const S = new Uint8Array(w.srcLen); if (h.read(S, { at: at + w.src }) !== w.srcLen) throw new Stop('result'); made.push([w.to, vcDecode(w, S)]); prog('patch', i + 1, todo.length); });
