@@ -35,10 +35,11 @@ Your files stay in the browser and are never uploaded. Only the number of builds
 
 ### Patching by hand
 
-[Releases](https://github.com/ataho99/xanadu-pce-kr/releases/latest) has two xdelta files. Apply only the one that matches your file.
+[Releases](https://github.com/ataho99/xanadu-pce-kr/releases/latest) has three xdelta files. Apply only the one that matches your file.
 
-- Original `.img`: `Xanadu_PCE-CD_KP_v0.9.1_for_ORIGINAL.xdelta`, the same patch the build page uses.
-- `.img` built with v0.9: `Xanadu_PCE-CD_KP_v0.9.1_UPDATE_from_v0.9.xdelta` (545,591 bytes, SHA-1 9e1cc023bf6421a4fdafef04645536f9991c4540). You do not need the original.
+- Original `.img`: `Xanadu_PCE-CD_KP_v0.9.2_for_ORIGINAL.xdelta`, the same patch the build page uses.
+- `.img` built with v0.9: `Xanadu_PCE-CD_KP_v0.9.2_UPDATE_from_v0.9.xdelta` (554,822 bytes, SHA-1 2a41e3c8edb6aedd3eb6a7d20339e3cda3e469d7). You do not need the original.
+- `.img` built with v0.9.1: `Xanadu_PCE-CD_KP_v0.9.2_UPDATE_from_v0.9.1.xdelta` (13,031 bytes, SHA-1 c4cb3ba9120c32d835148956b996899f5dfdbb83). You do not need the original.
 
     xdelta3 -d -s "<your .img>" "<patch>.xdelta" "<result .img>"
 
@@ -46,8 +47,8 @@ Give the result the original `.img` file name.
 
 ## Coming from an earlier version
 
-- v0.8 and v0.9 freeze just before the final battle. Please move to v0.9.1.
-- For an `.img` built with v0.9, apply the **update xdelta** above. For v0.8 or anything else, start again from the **original image**.
+- v0.8 and v0.9 freeze just before the final battle. v0.9.1 does not keep your clear record if you wait on the “The End” screen. Please move to v0.9.2.
+- For an `.img` built with v0.9 or v0.9.1, apply the **update xdelta** above that matches it. For v0.8 or anything else, start again from the **original image**.
 - In-game saves made with earlier versions carry over. Do not load emulator save states from them.
 - The system card you patched earlier still works.
 
@@ -62,8 +63,8 @@ Give the result the original `.img` file name.
 | File | Size | SHA-1 | SHA-256 |
 |---|---|---|---|
 | Original .img | 628,753,104 | 8e244da0235ff0dfee285e1cd8f62c706dd27283 | 62768dc008663019fbc28174ab377082ba116febefaaf4a0d4c4b753ff0a8c3f |
-| Result .img | 628,753,104 | 0b0e01743a73a766e7baf8c4c2afc265c6d76064 | f63b1c1bfd5c34a2e2c33701755634e2ab7759994c0008a629708ce316acb7ba |
-| Patch .xdelta | 2,304,515 | 0494379d45d3d151518d1fb6f1ba631fcb1b8895 | a14cd6efcddc84dab603c0b6d86e1b569f9802462f602d577445867a86bef143 |
+| Result .img | 628,753,104 | 840d01b67f364e652ce80afef1c91eece7ba2b40 | 21f9569e333ac9fa87161824f92b1d3abb5e6ca119c93950426b1e2e82297e88 |
+| Patch .xdelta | 2,305,162 | 01cb1cd0d0f6dd09112593afac14f4932dc6901f | 64fc34144fc5923441fae6ffc56c9843f549561718baad2903b6a7274a18936e |
 
 ## Documentation
 

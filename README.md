@@ -35,10 +35,11 @@
 
 ### 직접 적용하기
 
-[릴리즈](https://github.com/ataho99/xanadu-pce-kr/releases/latest)에 xdelta가 둘 있습니다. 갖고 계신 파일에 맞는 하나만 적용하시면 됩니다.
+[릴리즈](https://github.com/ataho99/xanadu-pce-kr/releases/latest)에 xdelta가 셋 있습니다. 갖고 계신 파일에 맞는 하나만 적용하시면 됩니다.
 
-- 원본 `.img`: `Xanadu_PCE-CD_KP_v0.9.1_for_ORIGINAL.xdelta`. 페이지가 쓰는 패치와 같은 파일입니다.
-- v0.9로 만든 `.img`: `Xanadu_PCE-CD_KP_v0.9.1_UPDATE_from_v0.9.xdelta` (545,591바이트, SHA-1 9e1cc023bf6421a4fdafef04645536f9991c4540). 원본은 필요 없습니다.
+- 원본 `.img`: `Xanadu_PCE-CD_KP_v0.9.2_for_ORIGINAL.xdelta`. 페이지가 쓰는 패치와 같은 파일입니다.
+- v0.9로 만든 `.img`: `Xanadu_PCE-CD_KP_v0.9.2_UPDATE_from_v0.9.xdelta` (554,822바이트, SHA-1 2a41e3c8edb6aedd3eb6a7d20339e3cda3e469d7). 원본은 필요 없습니다.
+- v0.9.1로 만든 `.img`: `Xanadu_PCE-CD_KP_v0.9.2_UPDATE_from_v0.9.1.xdelta` (13,031바이트, SHA-1 c4cb3ba9120c32d835148956b996899f5dfdbb83). 원본은 필요 없습니다.
 
     xdelta3 -d -s "<갖고 계신 .img>" "<패치>.xdelta" "<결과 .img>"
 
@@ -46,8 +47,8 @@
 
 ## 전 버전을 쓰시던 분
 
-- v0.8과 v0.9는 마지막 싸움 앞에서 멈춥니다. v0.9.1로 바꿔 주세요.
-- v0.9로 만든 `.img`에는 위의 **업데이트용 xdelta** 하나만 적용하시면 됩니다. v0.8이나 그 밖의 파일은 **원본에 새로** 만들어 주세요.
+- v0.8과 v0.9는 마지막 싸움 앞에서 멈춥니다. v0.9.1은 엔딩의 「The End」에서 가만히 두면 클리어 기록이 남지 않습니다. v0.9.2로 바꿔 주세요.
+- v0.9나 v0.9.1로 만든 `.img`에는 위의 **업데이트용 xdelta** 가운데 그 버전에 맞는 하나만 적용하시면 됩니다. v0.8이나 그 밖의 파일은 **원본에 새로** 만들어 주세요.
 - 전 버전 때 게임 안에서 저장한 것은 그대로 이어집니다. 전 버전에서 만든 에뮬레이터 상태 저장은 불러오지 마세요.
 - 전에 패치한 시스템 카드로 켜도 그대로 됩니다.
 
@@ -62,8 +63,8 @@
 | 파일 | 크기 | SHA-1 | SHA-256 |
 |---|---|---|---|
 | 원본 .img | 628,753,104 | 8e244da0235ff0dfee285e1cd8f62c706dd27283 | 62768dc008663019fbc28174ab377082ba116febefaaf4a0d4c4b753ff0a8c3f |
-| 적용 결과 .img | 628,753,104 | 0b0e01743a73a766e7baf8c4c2afc265c6d76064 | f63b1c1bfd5c34a2e2c33701755634e2ab7759994c0008a629708ce316acb7ba |
-| 패치 .xdelta | 2,304,515 | 0494379d45d3d151518d1fb6f1ba631fcb1b8895 | a14cd6efcddc84dab603c0b6d86e1b569f9802462f602d577445867a86bef143 |
+| 적용 결과 .img | 628,753,104 | 840d01b67f364e652ce80afef1c91eece7ba2b40 | 21f9569e333ac9fa87161824f92b1d3abb5e6ca119c93950426b1e2e82297e88 |
+| 패치 .xdelta | 2,305,162 | 01cb1cd0d0f6dd09112593afac14f4932dc6901f | 64fc34144fc5923441fae6ffc56c9843f549561718baad2903b6a7274a18936e |
 
 ## 만든 이야기와 분석 문서
 
